@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { FaCamera } from 'react-icons/fa'
+import { apiUrl } from '../config/api'
 
 export default function PhotoCapture() {
     const [foto, setFoto] = useState<File | null>(null)
@@ -58,9 +59,9 @@ export default function PhotoCapture() {
             const datos = new FormData()
             datos.append('foto', foto)
 
-            const respuesta = await fetch('/api/hojas-ruta', {
+            const respuesta = await fetch(apiUrl('/api/hojas-ruta'), {
                 method: 'POST',
-                credentials: 'same-origin',
+                credentials: 'include',
                 body: datos,
             })
 

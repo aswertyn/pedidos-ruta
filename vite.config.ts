@@ -8,6 +8,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+	
+	//
+	base: mode === 'production' ? '/PedidosRuta/' : '/',
     // Proxy para conectar con el backend durante el desarrollo.
     server: {
       proxy: {

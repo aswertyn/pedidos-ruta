@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiUrl } from '../config/api'
 
 interface HojaRuta {
     id: number
@@ -18,8 +19,8 @@ export default function PhotoGallery() {
 
         async function cargarFotografias() {
             try {
-                const respuesta = await fetch('/api/hojas-ruta', {
-                    credentials: 'same-origin',
+                const respuesta = await fetch(apiUrl('/api/hojas-ruta'), {
+                    credentials: 'include',
                     signal: controlador.signal,
                 })
 
@@ -114,7 +115,7 @@ export default function PhotoGallery() {
                         >
                             <div className="photo-gallery-image-container">
                                 <img
-                                    src={`/api/hojas-ruta/${foto.id}/foto`}
+                                    src={apiUrl(`/api/hojas-ruta/${foto.id}/foto`)}
                                     alt={`Nota de pedido ${foto.id}`}
                                     loading="lazy"
                                 />
@@ -154,7 +155,7 @@ export default function PhotoGallery() {
                         </div>
                         <div className="photo-gallery-modal-image">
                             <img
-                                src={`/api/hojas-ruta/${fotoSeleccionada.id}/foto`}
+                                src={apiUrl(`/api/hojas-ruta/${fotoSeleccionada.id}/foto`)}
                                 alt={`Fotografía ampliada ${fotoSeleccionada.id}`}
                             />
                         </div>

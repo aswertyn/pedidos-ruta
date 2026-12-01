@@ -1,6 +1,7 @@
 import type { Order } from '../types/order'
 import type { Customer } from '../types/customer'
 import type { Consignee } from '../types/consignee'
+import { apiUrl } from '../config/api'
 
 interface ExcelRequest {
   order: Order
@@ -13,9 +14,9 @@ export async function descargarExcel({
   customer,
   consignee,
 }: ExcelRequest): Promise<void> {
-  const response = await fetch('/api/pedidos/exportar-excel', {
+  const response = await fetch(apiUrl('/api/pedidos/exportar-excel'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },

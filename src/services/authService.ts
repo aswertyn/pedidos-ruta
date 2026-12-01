@@ -1,4 +1,6 @@
 
+import { apiUrl } from '../config/api'
+
 //datos mandados al login para las credenciales
 export interface LoginCredentials {
   usuario: string
@@ -27,15 +29,13 @@ export type LoginResponse =
       user: AuthUser
     }
 
-const API_URL = ''
-
 //la petición
 export async function login(
   credentials: LoginCredentials
 ): Promise<LoginResponse> {
-  const response = await fetch(`${API_URL}/api/auth/login`, {
+  const response = await fetch(apiUrl('/api/auth/login'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -52,8 +52,8 @@ export async function login(
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const response = await fetch('/api/auth/me', {
-    credentials: 'same-origin',
+  const response = await fetch(apiUrl('/api/auth/me'), {
+    credentials: 'include',
   })
 
   if (response.status === 401) {
@@ -69,9 +69,9 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 }
 
 export async function logout(): Promise<void> {
-  const response = await fetch('/api/auth/logout', {
+  const response = await fetch(apiUrl('/api/auth/logout'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
   })
 
   if (!response.ok) {
@@ -80,9 +80,9 @@ export async function logout(): Promise<void> {
 }
 
 export async function verifyCode(codigo: string): Promise<AuthUser> {
-  const response = await fetch(`${API_URL}/api/auth/verify-code`, {
+  const response = await fetch(apiUrl('/api/auth/verify-code'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -101,9 +101,9 @@ export async function verifyCode(codigo: string): Promise<AuthUser> {
 }
 
 export async function resendCode(): Promise<void> {
-  const response = await fetch('/api/auth/resend-code', {
+  const response = await fetch(apiUrl('/api/auth/resend-code'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
   })
 
   const data = await response.json()
@@ -116,9 +116,9 @@ export async function resendCode(): Promise<void> {
 }
 
 export async function cancelVerification(): Promise<void> {
-  const response = await fetch('/api/auth/cancel-verification', {
+  const response = await fetch(apiUrl('/api/auth/cancel-verification'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
   })
 
   const data = await response.json()
