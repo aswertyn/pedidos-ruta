@@ -104,21 +104,13 @@ function App() {
   const [resultadoEnvio, setResultadoEnvio] = useState<ResultadoEnvio | null>(null)
   const [envioIncierto, setEnvioIncierto] = useState(false)
 
-  const handleLogout = async () => {
-    try {
-      await logout()
-    } catch (error) {
-      console.error('Error al cerrar sesión:', error)
-      alert('No fue posible cerrar la sesión. Inténtalo nuevamente.')
-      return
-    }
-
+  const resetOrder = () => {
     setPedidoEnviado(false)
     setResultadoEnvio(null)
     setEnvioIncierto(false)
     setMoneda('MXN')
-    setAuthenticatedUser(null)
     setCaptureMode(null)
+    setAttemptedContinue(false)
 
     setSelectedAgent(null)
     setSelectedCustomer(null)
@@ -141,6 +133,19 @@ function App() {
     setConsigneePhone('')
 
     setObservations('')
+  }
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error)
+      alert('No fue posible cerrar la sesión. Inténtalo nuevamente.')
+      return
+    }
+
+    resetOrder()
+    setAuthenticatedUser(null)
   }
 
   const handleAddBag = (bag: PolyethyleneBag) => {
@@ -403,10 +408,6 @@ function App() {
 
   const handleEnviarPedido = async () => {
     if (!order || enviandoPedido || pedidoEnviado || envioIncierto) return
-    if (!order.purchaseOrder.trim()) {
-      alert('Ingresa una orden de compra antes de enviar el pedido.')
-      return
-    }
     if (order.polyethyleneBag.length > 0) {
       alert('Las bolsas de polietileno aún no se pueden enviar al webservice. Retíralas antes de continuar.')
       return
@@ -419,9 +420,14 @@ function App() {
     setEnviandoPedido(true)
     try {
       const resultado = await enviarPedidoWS(order, moneda)
-      setResultadoEnvio(resultado)
-      if (resultado.partidaIncierta) setEnvioIncierto(true)
-      else setPedidoEnviado(true)
+      if (resultado.partidaIncierta) {
+        setResultadoEnvio(resultado)
+        setEnvioIncierto(true)
+      } else {
+        setResultadoEnvio(resultado)
+        setPedidoEnviado(true)
+        alert(resultado.message)
+      }
     } catch (error) {
       if (error instanceof ErrorValidacionEnvio) {
         alert(error.message)
@@ -515,7 +521,7 @@ function App() {
                 className="logout-button"
                 onClick={handleLogout}
               >
-                Salir
+                Logout
               </button>
             </div>
 
@@ -627,7 +633,7 @@ function App() {
                   className="logout-button"
                   onClick={handleLogout}
                 >
-                  Salir
+                  Logout
                 </button>
               </div>
             </div>
@@ -663,7 +669,7 @@ function App() {
                   className="logout-button"
                   onClick={handleLogout}
                 >
-                  Salir
+                  Logout
                 </button>
               </div>
             </div>
@@ -701,7 +707,7 @@ function App() {
                   className="logout-button"
                   onClick={handleLogout}
                 >
-                  Salir
+                  Logout
                 </button>
               </div>
             </div>
@@ -738,7 +744,7 @@ function App() {
                 className="logout-button"
                 onClick={handleLogout}
               >
-                Salir
+                Logout
               </button>
             </div>
           </div>
@@ -915,7 +921,7 @@ function App() {
                   ? 'Enviando...'
                   : pedidoEnviado
                     ? 'Pedido enviado'
-                    : 'Enviar pedido (prueba)'}
+                    : 'Enviar pedido'}
               </button>
             </section>
           )}
@@ -933,12 +939,14 @@ function App() {
           <button
             className="secondary-button navigation-back"
             type="button"
-            onClick={handleBack}
-            disabled={!showBackButton}
+            onClick={currentStep === 'review' ? () => {
+              if (window.confirm('¿Deseas crear otro pedido? Se perderán los datos del pedido actual.')) resetOrder()
+            } : handleBack}
+            disabled={!showBackButton || enviandoPedido}
             tabIndex={showBackButton ? 0 : -1}
             aria-hidden={!showBackButton}
           >
-            Volver
+            {currentStep === 'review' ? 'Crear otro pedido' : 'Volver'}
           </button>
 
           <button

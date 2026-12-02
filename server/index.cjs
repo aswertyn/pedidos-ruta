@@ -790,7 +790,7 @@ app.post('/api/pedidos/enviar', async (req, res) => {
 
     if (
         !order ||
-        !texto(order.purchaseOrder) ||
+        (order.purchaseOrder != null && (typeof order.purchaseOrder !== 'string' || !/^\d{0,10}$/.test(order.purchaseOrder.trim()))) ||
         !texto(order.customerNumber) ||
         !texto(order.consigneeName) ||
         !/^\d+$/.test(String(order.agentNumber ?? '')) ||
@@ -840,7 +840,7 @@ app.post('/api/pedidos/enviar', async (req, res) => {
     for (const [index, item] of order.items.entries()) {
         try {
             const respuesta = await crearPedido({
-                ordenCompra: order.purchaseOrder.trim(),
+                ordenCompra: (order.purchaseOrder ?? '').trim(),
                 Consignado: order.consigneeName.trim(),
                 ClienteProbeedor: order.customerNumber.trim(),
                 idAgente: String(Number(order.agentNumber)),
